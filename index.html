@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- FIX-FS: viewport-fit=cover para aprovechar toda la pantalla en fullscreen/notch -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>SkySense Pro</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#000000">
@@ -16,6 +17,8 @@
             user-select: none; -webkit-user-select: none;
             background: #000; color: #fff;
             position: fixed; inset: 0;
+            /* FIX-FS: padding-top respeta el notch/cámara en fullscreen */
+            padding-top: env(safe-area-inset-top, 0px);
             display: flex; flex-direction: column;
             overflow: hidden;
         }
@@ -229,6 +232,38 @@
         .leaflet-container { background: #18181b; font-family: inherit; }
         .leaflet-control-attribution { background: rgba(0,0,0,0.6) !important; color: #a1a1aa !important; font-size: 9px !important; }
         .leaflet-control-attribution a { color: #60a5fa !important; }
+
+        /* ===== FIX-LIGHT: modo claro (para uso con lentes polarizados / sol directo) ===== */
+        body.light-mode { background-color: #ffffff; color: #000000; }
+        body.light-mode .bg-black { background-color: #ffffff; }
+        body.light-mode .bg-zinc-950 { background-color: #f5f5f5; }
+        body.light-mode .bg-zinc-900 { background-color: #e5e7eb; }
+        body.light-mode .bg-zinc-900\/70 { background-color: rgba(229, 231, 235, 0.7); }
+        body.light-mode .bg-zinc-900\/80 { background-color: rgba(229, 231, 235, 0.85); }
+        body.light-mode .bg-zinc-800 { background-color: #d1d5db; }
+        body.light-mode .bg-zinc-800\/90 { background-color: rgba(209, 213, 219, 0.9); }
+        body.light-mode .bg-zinc-700 { background-color: #9ca3af; }
+        body.light-mode .bg-black\/60 { background-color: rgba(255, 255, 255, 0.7); }
+        body.light-mode .bg-black\/70 { background-color: rgba(255, 255, 255, 0.8); }
+        body.light-mode .bg-white { background-color: #000000; }
+        body.light-mode .text-white { color: #000000; }
+        body.light-mode .text-zinc-300 { color: #374151; }
+        body.light-mode .text-zinc-400 { color: #4b5563; }
+        body.light-mode .text-zinc-500 { color: #6b7280; }
+        body.light-mode .border-zinc-900 { border-color: #d1d5db; }
+        body.light-mode .border-zinc-800 { border-color: #9ca3af; }
+        body.light-mode .border-zinc-800\/50 { border-color: rgba(156, 163, 175, 0.5); }
+        body.light-mode .border-zinc-700 { border-color: #6b7280; }
+        /* Colores de estado: más oscuros para contraste sobre blanco */
+        body.light-mode .text-red-400 { color: #dc2626; }
+        body.light-mode .text-red-500 { color: #b91c1c; }
+        body.light-mode .text-blue-400 { color: #2563eb; }
+        body.light-mode .text-blue-500 { color: #1d4ed8; }
+        body.light-mode .text-emerald-400 { color: #059669; }
+        body.light-mode .text-emerald-500 { color: #047857; }
+        body.light-mode .text-yellow-400 { color: #a16207; }
+        body.light-mode .text-purple-400 { color: #7e22ce; }
+        body.light-mode .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.15), 0 4px 6px -4px rgba(0,0,0,0.1); }
     </style>
 </head>
 <body>
@@ -264,6 +299,14 @@
             </button>
             <button id="btn-sim" onclick="toggleSim()" class="bg-purple-600/20 text-purple-400 border border-purple-800 w-8 h-8 rounded-full transition-colors flex items-center justify-center" title="Simular">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+            </button>
+            <!-- FIX-FS: botón pantalla completa -->
+            <button id="btn-fs" onclick="toggleFullscreen()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 w-8 h-8 rounded-full transition-colors flex items-center justify-center" title="Pantalla completa">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+            </button>
+            <!-- FIX-LIGHT: toggle modo claro/oscuro -->
+            <button id="btn-theme" onclick="toggleTheme()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 w-8 h-8 rounded-full transition-colors flex items-center justify-center" title="Modo claro/oscuro">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
             </button>
         </div>
     </div>
@@ -335,7 +378,13 @@
             'arrow-up':       '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
             'caret-up':       '<polygon points="12 4 20 20 4 20" fill="currentColor" stroke="none"/>',
             'speaker-high':   '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
-            'speaker-slash':  '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>'
+            'speaker-slash':  '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
+            // FIX-FS: íconos para el botón de pantalla completa
+            'maximize':       '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+            'minimize':       '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
+            // FIX-LIGHT: íconos para el toggle de tema
+            'sun':            '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+            'moon':           '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
         };
         function svgIcon(name, extraClass = '', id = '') {
             const idAttr = id ? ` id="${id}"` : '';
@@ -366,6 +415,74 @@
         };
 
         let thermalHistory = [], lastThermalPush = 0, gliderAngle = 0;
+
+        // =====================================
+        // FIX-LIGHT: TEMA CLARO / OSCURO
+        // =====================================
+        function applyTheme(light) {
+            document.body.classList.toggle('light-mode', !!light);
+            try { localStorage.setItem('skysense_lightMode', light ? '1' : '0'); } catch {}
+            const btn = document.getElementById('btn-theme');
+            if (btn) {
+                btn.innerHTML = svgIcon(light ? 'moon' : 'sun');
+                btn.title = light ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
+            }
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) metaTheme.setAttribute('content', light ? '#ffffff' : '#000000');
+        }
+        function toggleTheme() {
+            applyTheme(!document.body.classList.contains('light-mode'));
+        }
+
+        // =====================================
+        // FIX-FS: PANTALLA COMPLETA
+        // =====================================
+        function isFullscreen() {
+            return !!(document.fullscreenElement || document.webkitFullscreenElement);
+        }
+        // Debe llamarse directo desde un handler de click/touch para no ser bloqueado.
+        function toggleFullscreen() {
+            if (isFullscreen()) {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(err => console.warn('exitFullscreen:', err));
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+                return;
+            }
+            const el = document.documentElement;
+            if (el.requestFullscreen) {
+                // navigationUI:'hide' oculta las barras del sistema en Android (Chrome/Edge)
+                el.requestFullscreen({ navigationUI: 'hide' }).catch(err => {
+                    console.warn('Fullscreen falló:', err);
+                    alert('No se pudo entrar en pantalla completa. Verificá que el navegador lo permita.');
+                });
+            } else if (el.webkitRequestFullscreen) {
+                el.webkitRequestFullscreen();
+            } else {
+                alert('Pantalla completa no disponible en este navegador. En iOS, instalá la PWA desde Compartir → Añadir a pantalla de inicio para abrirla sin barras.');
+            }
+        }
+        function updateFullscreenButton() {
+            const btn = document.getElementById('btn-fs');
+            if (!btn) return;
+            if (isFullscreen()) {
+                btn.innerHTML = svgIcon('minimize');
+                btn.title = 'Salir de pantalla completa';
+            } else {
+                btn.innerHTML = svgIcon('maximize');
+                btn.title = 'Pantalla completa';
+            }
+        }
+        // Listener para reflejar el estado cuando el usuario sale con gesto del sistema
+        document.addEventListener('fullscreenchange', () => {
+            updateFullscreenButton();
+            if (leafletMap && mapViewActive) setTimeout(() => leafletMap.invalidateSize(), 150);
+        });
+        document.addEventListener('webkitfullscreenchange', () => {
+            updateFullscreenButton();
+            if (leafletMap && mapViewActive) setTimeout(() => leafletMap.invalidateSize(), 150);
+        });
 
         // =====================================
         // FIX 2: PERSISTENCIA DE VUELO (IndexedDB)
@@ -459,9 +576,14 @@
                 if (batField !== null && !isNaN(batField) && batField >= 0 && batField <= 100) {
                     const batEl = document.getElementById('bt-battery');
                     if (batEl) {
+                        const isLight = document.body.classList.contains('light-mode');
                         batEl.textContent = batField + '%';
                         batEl.classList.remove('hidden');
-                        batEl.style.color = batField > 20 ? '#34d399' : (batField > 10 ? '#facc15' : '#f87171');
+                        batEl.style.color = batField > 20
+                            ? (isLight ? '#059669' : '#34d399')
+                            : (batField > 10
+                                ? (isLight ? '#a16207' : '#facc15')
+                                : (isLight ? '#dc2626' : '#f87171'));
                     }
                 }
             });
@@ -768,6 +890,8 @@
             const canvas = document.getElementById('thermal-canvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
+            // FIX-LIGHT: colores distintos según modo
+            const isLight = document.body.classList.contains('light-mode');
             const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
             if (w === 0 || h === 0) return;
             if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -775,10 +899,15 @@
             const pixelsPerMeter = Math.min(canvas.width / 120, canvas.height / 120);
             const outerRingRadius = 40 * pixelsPerMeter;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = '#18181b'; ctx.lineWidth = 2;
+            ctx.strokeStyle = isLight ? '#9ca3af' : '#18181b'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(cx, cy, 20 * pixelsPerMeter, 0, 2 * Math.PI); ctx.stroke();
             ctx.beginPath(); ctx.arc(cx, cy, outerRingRadius, 0, 2 * Math.PI); ctx.stroke();
-            const cardinals = [ { l: 'N', a: 0, c: '#ef4444' }, { l: 'E', a: 90, c: '#52525b' }, { l: 'S', a: 180, c: '#52525b' }, { l: 'O', a: 270, c: '#52525b' } ];
+            const cardinals = [
+                { l: 'N', a: 0,   c: isLight ? '#dc2626' : '#ef4444' },
+                { l: 'E', a: 90,  c: isLight ? '#4b5563' : '#52525b' },
+                { l: 'S', a: 180, c: isLight ? '#4b5563' : '#52525b' },
+                { l: 'O', a: 270, c: isLight ? '#4b5563' : '#52525b' }
+            ];
             ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
             cardinals.forEach(card => {
                 const ang = (card.a - metrics.bearing.smoothed) * Math.PI / 180;
@@ -801,17 +930,31 @@
                 const p1 = thermalHistory[i - 1], p2 = thermalHistory[i], age = current.t - p2.t;
                 if (age > 60000) continue;
                 const opacity = Math.max(0, 1 - Math.pow(age / 60000, 2));
-                let v = p2.v, strokeColor = `rgba(255, 255, 255, ${opacity * 0.3})`, lineWidth = 2;
+                let v = p2.v, strokeColor, lineWidth = 2;
                 if (v > 0) {
-                    const intensity = Math.min(v / 3.0, 1.0), g = Math.floor(255 * (1 - intensity));
-                    strokeColor = `rgba(255, ${g}, ${g}, ${opacity})`; lineWidth = 4 + (intensity * 8);
-                } else if (v < -0.5) { strokeColor = `rgba(59, 130, 246, ${opacity * 0.7})`; lineWidth = 2; }
+                    const intensity = Math.min(v / 3.0, 1.0);
+                    if (isLight) {
+                        const gb = Math.floor(200 * (1 - intensity));
+                        strokeColor = `rgba(220, ${gb}, ${gb}, ${opacity})`;
+                    } else {
+                        const g = Math.floor(255 * (1 - intensity));
+                        strokeColor = `rgba(255, ${g}, ${g}, ${opacity})`;
+                    }
+                    lineWidth = 4 + (intensity * 8);
+                } else if (v < -0.5) {
+                    strokeColor = `rgba(59, 130, 246, ${opacity * 0.7})`;
+                    lineWidth = 2;
+                } else {
+                    strokeColor = isLight ? `rgba(0, 0, 0, ${opacity * 0.5})` : `rgba(255, 255, 255, ${opacity * 0.3})`;
+                    lineWidth = 2;
+                }
                 ctx.beginPath();
                 ctx.moveTo(cx + (p1.x - current.x) * pixelsPerMeter, cy - (p1.y - current.y) * pixelsPerMeter);
                 ctx.lineTo(cx + (p2.x - current.x) * pixelsPerMeter, cy - (p2.y - current.y) * pixelsPerMeter);
                 ctx.strokeStyle = strokeColor; ctx.lineWidth = lineWidth; ctx.stroke();
             }
-            ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 2 * Math.PI); ctx.fillStyle = 'white'; ctx.fill();
+            ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 2 * Math.PI);
+            ctx.fillStyle = isLight ? '#000000' : 'white'; ctx.fill();
         }
 
         const ThermalTrailLayer = (typeof L !== 'undefined') ? L.Layer.extend({
@@ -821,6 +964,8 @@
             _draw() {
                 const ctx = this._canvas.getContext('2d'); ctx.clearRect(0, 0, this._canvas.width, this._canvas.height);
                 if (!flightPath || flightPath.length < 2) return;
+                // FIX-LIGHT: trail neutral visible en ambos modos
+                const isLight = document.body.classList.contains('light-mode');
                 ctx.lineCap = 'round'; ctx.lineJoin = 'round';
                 const start = Math.max(1, flightPath.length - 500);
                 for (let i = start; i < flightPath.length; i++) {
@@ -829,7 +974,7 @@
                     const v = flightPath[i].vario || 0;
                     if (v > 0.5) { const intensity = Math.min(v / 3, 1); ctx.strokeStyle = `rgb(255, ${Math.floor(255 * (1 - intensity))}, ${Math.floor(255 * (1 - intensity))})`; ctx.lineWidth = 3 + intensity * 6; }
                     else if (v < -0.5) { ctx.strokeStyle = 'rgba(59,130,246,0.8)'; ctx.lineWidth = 2; }
-                    else { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; }
+                    else { ctx.strokeStyle = isLight ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; }
                     ctx.beginPath(); ctx.moveTo(pt1.x, pt1.y); ctx.lineTo(pt2.x, pt2.y); ctx.stroke();
                 }
             },
@@ -955,8 +1100,11 @@
             if (!navigator.bluetooth) { alert('Bluetooth no disponible en este navegador (iOS no soporta Web Bluetooth, requiere app nativa).'); return; }
             try {
                 const b = document.getElementById('btn-bt'), s = document.getElementById('bt-status');
+                // TEMPORAL: el Zenith no anuncia el servicio ffe0 en advertising.
+                // acceptAllDevices muestra todos los BLE del entorno pero permite conectar.
+                // Revertir a filters:[{services:[...]}] cuando el firmware anuncie ffe0.
                 bleDevice = await navigator.bluetooth.requestDevice({
-                    filters: [{ services: ['0000ffe0-0000-1000-8000-00805f9b34fb'] }],
+                    acceptAllDevices: true,
                     optionalServices: ['0000ffe0-0000-1000-8000-00805f9b34fb']
                 });
                 bleDevice.addEventListener('gattserverdisconnected', handleBLEDisconnect);
@@ -1043,11 +1191,22 @@
         }
 
         // FIX 2: onload async con init DB y recuperación
+        // FIX-FS: actualizar ícono del botón de pantalla completa al arrancar
+        // FIX-LIGHT: aplicar tema guardado
         window.onload = async function () {
-            try { const saved = parseFloat(localStorage.getItem('skysense_baroOffset')); if (!isNaN(saved)) baroOffset = saved; } catch {}
+            try {
+                const saved = parseFloat(localStorage.getItem('skysense_baroOffset'));
+                if (!isNaN(saved)) baroOffset = saved;
+            } catch {}
+            try {
+                const savedLight = localStorage.getItem('skysense_lightMode');
+                if (savedLight === '1') applyTheme(true);
+            } catch {}
             await initFlightDB();
             await loadFlightProgress();
-            updateDisplay(); gameLoop();
+            updateDisplay();
+            updateFullscreenButton();
+            gameLoop();
             if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
         };
     </script>
